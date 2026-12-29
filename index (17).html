@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1613">
+<title>Рыбный учёт — панель</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%230e211c'/%3E%3Cpath d='M6 16c4-5 9-7 14-4l4-3-1 5 1 5-4-3c-5 3-10 1-14-4z' fill='%2395d5b8'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#0b1613; --bg2:#0e1c17; --panel:rgba(255,255,255,.045); --panel2:rgba(255,255,255,.07);
+  --line:rgba(255,255,255,.09); --ink:#eef5f1; --muted:#9db4aa; --faint:#6d8378;
+  --mint:#95d5b8; --mint-deep:#5cab87; --salmon:#e89a80; --gold:#d9b45b;
+  --shadow:0 18px 44px rgba(0,0,0,.42); --radius:20px;
+  --font:"PT Sans","Segoe UI",Arial,sans-serif;
+}
+[data-theme="light"]{
+  --bg:#eef3ef; --bg2:#e5ece7; --panel:rgba(255,255,255,.72); --panel2:rgba(255,255,255,.92);
+  --line:rgba(20,40,30,.12); --ink:#1c2a24; --muted:#5d6f66; --faint:#8ba297;
+  --mint:#2f8f66; --mint-deep:#237a55; --salmon:#d06a4e; --gold:#b8912f;
+  --shadow:0 16px 36px rgba(30,60,45,.12);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  font-family:var(--font); background:var(--bg); color:var(--ink); font-size:16px; line-height:1.5;
+  background-image:radial-gradient(1200px 700px at 80% -10%, var(--bg2), transparent 60%),
+                   radial-gradient(900px 600px at -10% 40%, var(--bg2), transparent 55%);
+  background-attachment:fixed; min-height:100vh;
+  -webkit-text-size-adjust:100%;
+}
+body::before{
+  content:""; position:fixed; inset:0; z-index:0; pointer-events:none; opacity:.5;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E");
+}
+[data-theme="light"] body::before{opacity:.3}
+.wrap{position:relative; z-index:1; max-width:1240px; margin:0 auto; padding:0 24px 80px}
+@media (max-width:760px){.wrap{padding:0 14px 60px}}
+
+/* ---------- шапка ---------- */
+.topbar{display:flex;align-items:center;gap:14px;padding:20px 0;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:11px;font-weight:700;font-size:18px;letter-spacing:.2px}
+.brand .logo{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,rgba(149,213,184,.18),rgba(149,213,184,.05));
+  border:1px solid var(--line);display:grid;place-items:center;flex:none}
+.brand .logo svg{width:20px;height:20px}
+.topbar .spacer{flex:1}
+.icon-btn{width:42px;height:42px;border-radius:13px;border:1px solid var(--line);background:var(--panel);color:var(--ink);
+  display:grid;place-items:center;cursor:pointer;transition:.25s;flex:none}
+.icon-btn svg{width:19px;height:19px}
+.icon-btn:hover{background:var(--panel2);transform:translateY(-1px)}
+.clear-btn{height:42px;padding:0 16px;border-radius:13px;border:1px solid var(--line);background:var(--panel);color:var(--muted);
+  font-family:var(--font);font-size:14px;cursor:pointer;transition:.25s;display:flex;align-items:center;gap:8px}
+.clear-btn svg{width:16px;height:16px}
+.clear-btn:hover{color:var(--salmon);border-color:var(--salmon)}
+
+/* ---------- hero ---------- */
+.hero{padding:34px 0 30px;position:relative}
+.hero .kicker{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--mint);letter-spacing:1.6px;text-transform:uppercase;
+  border:1px solid var(--line);border-radius:100px;padding:6px 14px;background:var(--panel)}
+.hero h1{font-size:clamp(30px,6vw,50px);line-height:1.08;margin:18px 0 12px;letter-spacing:-.5px;font-weight:700}
+.hero h1 em{font-style:normal;color:var(--mint)}
+.hero p{color:var(--muted);max-width:560px;font-size:clamp(15px,2.5vw,17px)}
+.hero-actions{display:flex;gap:12px;margin-top:24px;flex-wrap:wrap}
+.btn{height:48px;padding:0 22px;border-radius:14px;font-family:var(--font);font-size:15px;font-weight:700;cursor:pointer;
+  display:inline-flex;align-items:center;gap:9px;transition:.25s;border:1px solid transparent;min-height:44px}
+.btn svg{width:17px;height:17px}
+.btn-primary{background:var(--mint);color:#0b1613}
+[data-theme="light"] .btn-primary{color:#fff}
+.btn-primary:hover{filter:brightness(1.08);transform:translateY(-2px);box-shadow:0 10px 24px rgba(149,213,184,.25)}
+.btn-ghost{background:var(--panel);border-color:var(--line);color:var(--ink)}
+.btn-ghost:hover{background:var(--panel2);transform:translateY(-2px)}
+
+/* ---------- карточки ---------- */
+.cards-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:10px}
+@media (max-width:1000px){.cards-grid{grid-template-columns:repeat(2,1fr)}}
+.card{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+  padding:20px;box-shadow:var(--shadow);overflow:hidden;transition:transform .25s}
+.card:hover{transform:translateY(-2px)}
+.card::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(260px circle at var(--mx,50%) var(--my,50%), rgba(255,255,255,.08), transparent 60%);
+  opacity:0;transition:opacity .35s}
+[data-theme="light"] .card::after{background:radial-gradient(260px circle at var(--mx,50%) var(--my,50%), rgba(255,255,255,.5), transparent 60%)}
+@media (pointer:fine){.card:hover::after{opacity:1}}
+.stat-card{accent-color:var(--mint)}
+.stat-card.tone-mint{--tone:var(--mint)} .stat-card.tone-salmon{--tone:var(--salmon)}
+.stat-head{display:flex;align-items:center;gap:8px;margin-bottom:14px}
+.stat-head .dot{width:8px;height:8px;border-radius:50%;background:var(--tone);flex:none}
+.stat-head .stat-label{font-size:12px;letter-spacing:1.1px;text-transform:uppercase;color:var(--muted);font-weight:700}
+.chip{font-size:10px;letter-spacing:.8px;text-transform:uppercase;color:var(--tone);border:1px solid var(--tone);
+  border-radius:100px;padding:2px 8px;opacity:.85}
+.stat-num{display:flex;align-items:baseline;gap:7px}
+.stat-num .num{font-size:clamp(26px,3.2vw,34px);font-weight:700;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
+.stat-num .unit{font-size:13px;color:var(--muted)}
+.stat-money{font-size:14px;color:var(--muted);margin-top:2px;font-variant-numeric:tabular-nums}
+.spark{display:block;width:100%;height:34px;margin-top:14px}
+.spark .s-line{fill:none;stroke:var(--tone);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.spark .s-area{fill:var(--tone);opacity:.13}
+.stat-card.feature{grid-column:span 1;border-color:var(--tone);border-width:1.5px}
+
+/* склад */
+.warehouse{margin-top:14px;display:grid;grid-template-columns:1fr 1.4fr;gap:14px}
+@media (max-width:1000px){.warehouse{grid-template-columns:1fr}}
+.wh-card{display:flex;align-items:center;gap:18px}
+.wh-card .wh-icon{width:52px;height:52px;border-radius:16px;flex:none;display:grid;place-items:center;
+  background:rgba(217,180,91,.12);border:1px solid rgba(217,180,91,.3)}
+.wh-card .wh-icon svg{width:24px;height:24px}
+.wh-card .wh-num{font-size:clamp(28px,4vw,40px);font-weight:700;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
+.wh-card .wh-unit{font-size:14px;color:var(--muted);margin-left:4px}
+.wh-card .wh-note{font-size:13px;color:var(--muted);margin-top:2px}
+.dynamics{display:flex;flex-direction:column}
+.card-title{display:flex;align-items:center;gap:12px;margin-bottom:4px}
+.card-title .t-icon{width:40px;height:40px;border-radius:13px;flex:none;display:grid;place-items:center;border:1px solid var(--line);background:var(--panel2)}
+.card-title .t-icon svg{width:19px;height:19px}
+.card-title h3{font-size:18px}
+.card-title p{font-size:13px;color:var(--muted)}
+.legend{display:flex;gap:18px;margin-top:10px;font-size:13px;color:var(--muted);flex-wrap:wrap}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.chart-box{position:relative;flex:1;min-height:240px}
+.chart-box svg{display:block;width:100%;height:auto}
+.axis{font-size:11px;fill:var(--faint);font-family:var(--font)}
+.gridline{stroke:var(--line);stroke-width:1}
+.gline{stroke:var(--mint);stroke-width:2.4;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.garea-mint{fill:var(--mint);opacity:.12}
+.gline-s{stroke:var(--salmon);stroke-width:2.4;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.garea-s{fill:var(--salmon);opacity:.12}
+.cursor-dot{fill:var(--ink)}
+.tip{position:absolute;pointer-events:none;background:var(--panel2);backdrop-filter:blur(10px);border:1px solid var(--line);
+  border-radius:12px;padding:9px 12px;font-size:13px;box-shadow:var(--shadow);opacity:0;transition:opacity .2s;min-width:150px;z-index:5}
+.tip .tip-date{color:var(--faint);font-size:11px;text-transform:uppercase;letter-spacing:.6px;margin-bottom:4px}
+.tip .tip-row{display:flex;justify-content:space-between;gap:12px}
+.tip .tip-row b{font-variant-numeric:tabular-nums}
+
+/* топ магазинов */
+.top-card .top-rows{margin-top:14px;display:flex;flex-direction:column;gap:14px;flex:1;justify-content:center}
+.top-row .top-line{display:flex;justify-content:space-between;gap:10px;font-size:14px;margin-bottom:6px}
+.top-row .top-sum{font-weight:700;font-variant-numeric:tabular-nums}
+.top-bar{height:8px;border-radius:100px;background:var(--panel2);overflow:hidden}
+.top-bar i{display:block;height:100%;border-radius:100px;background:linear-gradient(90deg,var(--gold),var(--gold));transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.top-empty{color:var(--muted);font-size:14px}
+
+/* ---------- секции ---------- */
+.section{margin-top:44px}
+.section-head{display:flex;align-items:center;gap:14px;margin-bottom:16px}
+.sec-icon{width:46px;height:46px;border-radius:15px;flex:none;display:grid;place-items:center;border:1px solid var(--line)}
+.tone-p .sec-icon{background:rgba(149,213,184,.12)} .tone-p .sec-icon svg{color:var(--mint)}
+.tone-s .sec-icon{background:rgba(232,154,128,.12)} .tone-s .sec-icon svg{color:var(--salmon)}
+.sec-icon svg{width:21px;height:21px}
+.section-head h2{font-size:clamp(20px,3vw,26px)}
+.section-head p{font-size:14px;color:var(--muted)}
+.panel{padding:22px}
+@media (max-width:760px){.panel{padding:16px;border-radius:16px}}
+.form-grid{display:grid;grid-template-columns:1.05fr 1.3fr .75fr .95fr 1.5fr auto;gap:12px;align-items:end}
+@media (max-width:900px){.form-grid{grid-template-columns:1fr 1fr}.form-grid .btn{grid-column:span 2;justify-content:center}}
+@media (max-width:560px){.form-grid{grid-template-columns:1fr}.form-grid .btn{grid-column:span 1;width:100%;justify-content:center}}
+.field label{display:block;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:7px}
+.field input,.field select{width:100%;height:46px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);
+  padding:0 14px;font-family:var(--font);font-size:15px;transition:.2s;appearance:none;min-height:44px}
+.field input:focus,.field select:focus{outline:none;border-color:var(--mint);box-shadow:0 0 0 3px rgba(149,213,184,.18)}
+.field input::placeholder{color:var(--faint)}
+.add-btn{height:46px;border-radius:12px;border:none;background:var(--mint);color:#0b1613;font-family:var(--font);font-weight:700;font-size:15px;
+  cursor:pointer;transition:.25s;display:flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
+[data-theme="light"] .add-btn{color:#fff}
+.add-btn:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.tone-s .add-btn{background:var(--salmon);color:#21130e}
+[data-theme="light"] .tone-s .add-btn{color:#fff}
+
+.hist-toggle{display:flex;align-items:center;gap:10px;margin-top:20px;padding-top:18px;border-top:1px dashed var(--line);
+  background:none;border-left:none;border-right:none;border-bottom:none;color:var(--ink);font-family:var(--font);font-size:15px;font-weight:700;
+  cursor:pointer;width:100%;text-align:left}
+.hist-toggle .chev{transition:transform .3s;width:16px;height:16px;color:var(--muted)}
+.hist-toggle.open .chev{transform:rotate(180deg)}
+.hist-count{margin-left:auto;font-size:13px;color:var(--muted);font-weight:400}
+.hist-body{overflow:hidden;max-height:0;opacity:0;transition:max-height .45s cubic-bezier(.2,.8,.2,1),opacity .3s}
+.hist-body.open{max-height:3000px;opacity:1}
+
+.filters{display:flex;gap:8px;margin:16px 0;flex-wrap:wrap}
+.fchip{height:36px;padding:0 15px;border-radius:100px;border:1px solid var(--line);background:var(--panel);color:var(--muted);
+  font-family:var(--font);font-size:13.5px;cursor:pointer;transition:.2s;min-height:36px}
+.fchip:hover{color:var(--ink)}
+.fchip.active{background:var(--mint);color:#0b1613;border-color:var(--mint);font-weight:700}
+[data-theme="light"] .fchip.active{color:#fff}
+.tone-s .fchip.active{background:var(--salmon);color:#21130e;border-color:var(--salmon)}
+[data-theme="light"] .tone-s .fchip.active{color:#fff}
+
+.table-wrap{overflow-x:auto;border-radius:12px;-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse;font-size:14.5px;min-width:640px}
+thead th{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);font-weight:700;text-align:left;
+  padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+tbody td{padding:13px 12px;border-bottom:1px solid var(--line);white-space:nowrap;font-variant-numeric:tabular-nums}
+tbody tr{transition:background .2s}
+tbody tr:hover{background:var(--panel2)}
+tbody tr:last-child td{border-bottom:none}
+td.money,th.money{text-align:right;font-weight:700}
+td .del{width:30px;height:30px;border-radius:9px;border:none;background:none;color:var(--faint);cursor:pointer;font-size:16px;line-height:1;transition:.2s}
+td .del:hover{color:var(--salmon);background:rgba(232,154,128,.12)}
+.empty-state{display:none;flex-direction:column;align-items:center;gap:10px;padding:30px 10px;color:var(--muted);text-align:center}
+.empty-state.show{display:flex}
+.empty-state svg{width:64px;height:64px;opacity:.55}
+.empty-state .es-title{font-weight:700;color:var(--ink)}
+.empty-state p{font-size:14px}
+
+/* ---------- футер ---------- */
+footer{margin-top:60px;padding-top:24px;border-top:1px dashed var(--line);color:var(--faint);font-size:13px;text-align:center}
+
+/* ---------- появление ---------- */
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.8,.2,1)}
+.reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}.hist-body{transition:none}}
+
+:focus-visible{outline:2px solid var(--mint);outline-offset:2px;border-radius:8px}
+
+/* ---------- печать ---------- */
+@media print{
+  :root{--bg:#fff;--bg2:#fff;--panel:#fff;--panel2:#fff;--line:#d8ddd9;--ink:#1a1a1a;--muted:#555;--faint:#777;
+    --mint:#237a55;--salmon:#c05a3e;--gold:#a17a20;--shadow:none}
+  body{background:#fff}
+  body::before{display:none}
+  .topbar,.form-grid,.filters,.hist-toggle,.del,.hero-actions,.clear-btn,.icon-btn{display:none!important}
+  .hist-body{max-height:none;opacity:1}
+  .reveal{opacity:1!important;transform:none!important}
+  .card{box-shadow:none;border:1px solid #d8ddd9;break-inside:avoid}
+  .table-wrap{overflow:visible}
+  table{min-width:0}
+  .print-head{display:block!important;padding:4px 0 14px}
+  .print-head h2{font-size:22px}
+  .print-head .ph-date{font-size:13px;color:#555;margin-top:2px}
+  .wrap{padding-bottom:20px}
+}
+.print-head{display:none}
+
+/* ---------- мобильная адаптация ---------- */
+@media (max-width:1000px){
+  .cards-grid .stat-card.feature{border-width:1.5px}
+}
+@media (max-width:760px){
+  .hero{padding:22px 0 22px;text-align:left}
+  .hero h1{font-size:clamp(27px,8.4vw,36px)}
+  .btn{height:46px;padding:0 18px;flex:1;justify-content:center;min-width:150px}
+  .hero-actions .btn{flex:1 1 46%}
+  .card{padding:16px;border-radius:16px}
+  .stat-num .num{font-size:26px}
+  .wh-card .wh-num{font-size:30px}
+  .chart-box{min-height:190px}
+  .legend{gap:12px;font-size:12.5px}
+}
+@media (max-width:720px){
+  /* таблицы превращаются в карточки */
+  .table-wrap{overflow:visible;border-radius:0}
+  table,thead,tbody,tr,td{display:block;min-width:0;width:100%}
+  thead{display:none}
+  tbody tr{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:6px 14px;margin-bottom:10px}
+  tbody tr:hover{background:var(--panel2)}
+  tbody td{border:none;padding:7px 0;white-space:normal;display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+  tbody td::before{content:attr(data-label);font-size:11px;letter-spacing:.8px;text-transform:uppercase;color:var(--faint);font-weight:700;flex:none}
+  tbody td.t-empty{display:none}
+  tbody td.money{flex-direction:column;align-items:flex-end}
+  td .del{margin:2px auto 4px;display:grid;place-items:center;width:36px;height:36px;font-size:18px}
+  .field label{font-size:10.5px}
+  .top-row .top-line{font-size:13px}
+}
+@media (max-width:560px){
+  .topbar{gap:10px}
+  .brand{font-size:16px}
+  .brand .logo{width:34px;height:34px}
+  .clear-btn span{display:none}
+  .clear-btn{padding:0 12px}
+  .hero-actions .btn{flex:1 1 100%}
+  .stat-head .chip{display:none}
+  .wh-card{flex-direction:row;gap:14px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="topbar">
+  <div class="brand">
+    <span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12c3-4 7-6 11-4l5-3.5-1 5.5 1 5.5L14 12c-4 2-8 0-11-4z" fill="currentColor" stroke="none" opacity=".9"/><circle cx="9" cy="11" r="1" fill="#0b1613" stroke="none"/></svg></span>
+    Рыбный учёт
+  </div>
+  <div class="spacer"></div>
+  <button class="clear-btn" id="clearAll" title="Удалить все записи">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2m3 0-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+    <span>Очистить всё</span>
+  </button>
+  <button class="icon-btn" id="themeBtn" title="Переключить тему" aria-label="Переключить тему">
+    <svg class="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.3 4.3l1.6 1.6M18.1 18.1l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.3 19.7l1.6-1.6M18.1 5.9l1.6-1.6"/></svg>
+    <svg class="ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:none"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
+  </button>
+</header>
+
+<section class="hero">
+  <span class="kicker">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2z"/></svg>
+    Учёт производства и продаж
+  </span>
+  <h1>Рыбный учёт<br><em>всё в одном месте</em></h1>
+  <p>Закупки от поставщиков, продажи магазинам, остаток на складе и выручка — считаются сами, хранятся в браузере и никуда не утекают.</p>
+  <div class="hero-actions">
+    <button class="btn btn-primary" id="exportBtn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+      Скачать отчёт
+    </button>
+    <button class="btn btn-ghost" id="printBtn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v7H6z"/></svg>
+      Печать / PDF
+    </button>
+  </div>
+</section>
+
+<div class="cards-grid" id="cardsGrid">
+  <div class="card stat-card tone-mint feature">
+    <div class="stat-head"><span class="dot"></span><span class="stat-label">Куплено сегодня</span><span class="chip">сегодня</span></div>
+    <div class="stat-num"><span class="num" id="b-today">0</span><span class="unit">кг</span></div>
+    <div class="stat-money" id="b-today-m">0 ₽</div>
+    <svg class="spark" id="sp-b-today" viewBox="0 0 120 36" preserveAspectRatio="none"></svg>
+  </div>
+  <div class="card stat-card tone-mint">
+    <div class="stat-head"><span class="dot"></span><span class="stat-label">Куплено за неделю</span></div>
+    <div class="stat-num"><span class="num" id="b-week">0</span><span class="unit">кг</span></div>
+    <div class="stat-money" id="b-week-m">0 ₽</div>
+    <svg class="spark" id="sp-b-week" viewBox="0 0 120 36" preserveAspectRatio="none"></svg>
+  </div>
+  <div class="card stat-card tone-mint">
+    <div class="stat-head"><span class="dot"></span><span class="stat-label">Куплено за месяц</span></div>
+    <div class="stat-num"><span class="num" id="b-month">0</span><span class="unit">кг</span></div>
+    <div class="stat-money" id="b-month-m">0 ₽</div>
+    <svg class="spark" id="sp-b-month" viewBox="0 0 120 36" preserveAspectRatio="none"></svg>
+  </div>
+  <div class="card stat-card tone-mint">
+    <div class="stat-head"><span class="dot"></span><span class="stat-label">Куплено за год</span></div>
+    <div class="stat-num"><span class="num" id="b-year">0</span><span class="unit">кг</span></div>
+    <div class="stat-money" id="b-year-m">0 ₽</div>
+    <svg class="spark" id="sp-b-year" viewBox="0 0 120 36" preserveAspectRatio="none"></svg>
+  </div>
+  <div class="card stat-card tone-salmon feature">
+    <div class="stat-head"><span class="dot"></span><span class="stat-label">Продано сегодня</span><span class="chip">сегодня</span></div>
+    <div class="stat-num"><span class="num" id="s-today">0</span><span class="unit">кг</span></div>
+    <div class="stat-money" id="s-today-m">0 ₽</div>
+    <svg class="spark" id="sp-s-today" viewBox="0 0 120 36" preserveAspectRatio="none"></svg>
+  </div>
+  <div class="card stat-card tone-salmon">
+    <div class="stat-head"><span class="dot"></span><span class="stat-label">Продано за неделю</span></div>
+    <div class="stat-num"><span class="num" id="s-week">0</span><span class="unit">кг</span></div>
+    <div class="stat-money" id="s-week-m">0 ₽</div>
+    <svg class="spark" id="sp-s-week" viewBox="0 0 120 36" preserveAspectRatio="none"></svg>
+  </div>
+  <div class="card stat-card tone-salmon">
+    <div class="stat-head"><span class="dot"></span><span class="stat-label">Продано за месяц</span></div>
+    <div class="stat-num"><span class="num" id="s-month">0</span><span class="unit">кг</span></div>
+    <div class="stat-money" id="s-month-m">0 ₽</div>
+    <svg class="spark" id="sp-s-month" viewBox="0 0 120 36" preserveAspectRatio="none"></svg>
+  </div>
+  <div class="card stat-card tone-salmon">
+    <div class="stat-head"><span class="dot"></span><span class="stat-label">Продано за год</span></div>
+    <div class="stat-num"><span class="num" id="s-year">0</span><span class="unit">кг</span></div>
+    <div class="stat-money" id="s-year-m">0 ₽</div>
+    <svg class="spark" id="sp-s-year" viewBox="0 0 120 36" preserveAspectRatio="none"></svg>
+  </div>
+</div>
+
+<div class="warehouse">
+  <div class="card wh-card">
+    <div class="wh-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#d9b45b" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5 12 3l9 6.5M5 10v10h14V10M9 20v-6h6v6"/></svg></div>
+    <div>
+      <div class="stat-label" style="font-size:12px;letter-spacing:1.1px;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:4px">Остаток на складе</div>
+      <div><span class="wh-num num" id="stockNum">0</span><span class="wh-unit">кг</span></div>
+      <div class="wh-note" id="stockNote">закуплено − продано за всё время</div>
+    </div>
+  </div>
+  <div class="card dynamics">
+    <div class="card-title">
+      <span class="t-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#95d5b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2.5-6 4 12 2.5-6H21"/></svg></span>
+      <div><h3>Динамика за 14 дней</h3><p>килограммы закупленной и проданной рыбы по дням</p></div>
+    </div>
+    <div class="chart-box" id="chartBox">
+      <svg id="mainChart" preserveAspectRatio="xMidYMid meet"></svg>
+      <div class="tip" id="chartTip"></div>
+    </div>
+    <div class="legend">
+      <span><i style="background:var(--mint)"></i>Закуплено</span>
+      <span><i style="background:var(--salmon)"></i>Продано</span>
+    </div>
+  </div>
+</div>
+
+<div class="section reveal tone-s" id="topSection">
+  <div class="card top-card">
+    <div class="card-title">
+      <span class="t-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#e89a80" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16l-1.5 12.5a2 2 0 0 1-2 1.5h-9a2 2 0 0 1-2-1.5L4 7zM8 7V5a4 4 0 0 1 8 0v2"/></svg></span>
+      <div><h3>Кому продаём</h3><p>выручка за месяц по магазинам</p></div>
+    </div>
+    <div class="top-rows" id="topRows"></div>
+    <div class="empty-state" id="topEmpty">
+      <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 32c10-14 24-18 38-10l8-6-2 10 2 10-8-6c-14 8-28 4-38-10z"/></svg>
+      <div class="es-title">Продаж пока нет</div>
+      <p>Добавьте первую продажу в форме ниже</p>
+    </div>
+  </div>
+</div>
+
+<section class="section reveal tone-p">
+  <div class="section-head">
+    <span class="sec-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v8m0 0c-3.5 0-6 2-8 5 2 1 4.5 1.5 8 1.5s6-.5 8-1.5c-2-3-4.5-5-8-5zM9 6.5 12 3l3 3.5"/></svg></span>
+    <div><h2>Закупки</h2><p>сырьё от поставщиков</p></div>
+  </div>
+  <div class="card panel">
+    <form class="form-grid" id="pForm" autocomplete="off">
+      <div class="field"><label for="p-date">Дата</label><input type="date" id="p-date" required></div>
+      <div class="field"><label for="p-fish">Рыба</label><input type="text" id="p-fish" list="fishList" placeholder="Карп" required></div>
+      <div class="field"><label for="p-kg">Кг</label><input type="number" id="p-kg" min="0" step="0.1" inputmode="decimal" placeholder="0" required></div>
+      <div class="field"><label for="p-price">Цена, ₽/кг</label><input type="number" id="p-price" min="0" step="0.01" inputmode="decimal" placeholder="0" required></div>
+      <div class="field"><label for="p-sup">Поставщик</label><input type="text" id="p-sup" list="supList" placeholder="Рыбхоз «Волга»" required></div>
+      <button type="submit" class="add-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Добавить</button>
+    </form>
+    <button class="hist-toggle" id="pToggle" aria-expanded="false">
+      <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+      История закупок <span class="hist-count" id="pCount">записей: 0</span>
+    </button>
+    <div class="hist-body" id="pHist">
+      <div class="filters" id="pFilters">
+        <button class="fchip active" data-r="all">Всё время</button>
+        <button class="fchip" data-r="today">Сегодня</button>
+        <button class="fchip" data-r="week">Неделя</button>
+        <button class="fchip" data-r="month">Месяц</button>
+        <button class="fchip" data-r="year">Год</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Дата</th><th>Рыба</th><th class="money">Кг</th><th class="money">Цена, ₽/кг</th><th class="money">Сумма</th><th>Поставщик</th><th></th></tr></thead>
+          <tbody id="pBody"></tbody>
+        </table>
+      </div>
+      <div class="empty-state" id="pEmpty">
+        <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 32c10-14 24-18 38-10l8-6-2 10 2 10-8-6c-14 8-28 4-38-10z"/></svg>
+        <div class="es-title">Записей нет</div>
+        <p>Добавьте первую закупку в форме выше</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section reveal tone-s">
+  <div class="section-head">
+    <span class="sec-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16l-1.5 12.5a2 2 0 0 1-2 1.5h-9a2 2 0 0 1-2-1.5L4 7zM8 7V5a4 4 0 0 1 8 0v2"/></svg></span>
+    <div><h2>Продажи</h2><p>готовая продукция по магазинам</p></div>
+  </div>
+  <div class="card panel">
+    <form class="form-grid" id="sForm" autocomplete="off">
+      <div class="field"><label for="s-date">Дата</label><input type="date" id="s-date" required></div>
+      <div class="field"><label for="s-fish">Рыба</label><input type="text" id="s-fish" list="fishList" placeholder="Карп" required></div>
+      <div class="field"><label for="s-kg">Килограммы</label><input type="number" id="s-kg" min="0" step="0.1" inputmode="decimal" placeholder="0" required></div>
+      <div class="field"><label for="s-price">Цена, ₽/кг</label><input type="number" id="s-price" min="0" step="0.01" inputmode="decimal" placeholder="0" required></div>
+      <div class="field"><label for="s-store">Магазин</label><input type="text" id="s-store" list="storeList" placeholder="Кафе «Волна»" required></div>
+      <button type="submit" class="add-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Добавить</button>
+    </form>
+    <button class="hist-toggle" id="sToggle" aria-expanded="false">
+      <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+      История продаж <span class="hist-count" id="sCount">записей: 0</span>
+    </button>
+    <div class="hist-body" id="sHist">
+      <div class="filters" id="sFilters">
+        <button class="fchip active" data-r="all">Всё время</button>
+        <button class="fchip" data-r="today">Сегодня</button>
+        <button class="fchip" data-r="week">Неделя</button>
+        <button class="fchip" data-r="month">Месяц</button>
+        <button class="fchip" data-r="year">Год</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Дата</th><th>Рыба</th><th class="money">Кг</th><th class="money">Цена, ₽/кг</th><th class="money">Сумма</th><th>Магазин</th><th></th></tr></thead>
+          <tbody id="sBody"></tbody>
+        </table>
+      </div>
+      <div class="empty-state" id="sEmpty">
+        <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 32c10-14 24-18 38-10l8-6-2 10 2 10-8-6c-14 8-28 4-38-10z"/></svg>
+        <div class="es-title">Записей нет</div>
+        <p>Добавьте первую продажу в форме выше</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<datalist id="fishList"><option>Окунь</option><option>Судак</option><option>Карп</option><option>Лещ</option><option>Щука</option><option>Форель</option><option>Сазан</option><option>Толстолобик</option></datalist>
+<datalist id="supList"><option>Рыбхоз «Волга»</option><option>ООО «Путина»</option><option>Частный поставщик</option></datalist>
+<datalist id="storeList"><option>Кафе «Волна»</option><option>«Альфа-Маркет»</option><option>«Продукты 24»</option></datalist>
+
+<footer>Рыбный учёт · данные хранятся только в этом браузере · не забывайте сохранять отчёт</footer>
+</div>
+
+<script>
+(function(){
+'use strict';
+var KEY_P='fp_purchases', KEY_S='fp_sales', KEY_T='fp_theme', KEY_C='fp_cleared';
+var P=[], S=[];
+var RANGES={today:0,week:6,month:29,year:364};
+var fP='all', fS='all';
+
+function load(k){try{return JSON.parse(localStorage.getItem(k)||'[]')}catch(e){return[]}}
+function save(){try{localStorage.setItem(KEY_P,JSON.stringify(P));localStorage.setItem(KEY_S,JSON.stringify(S))}catch(e){}}
+function iso(d){var p=function(n){return String(n).padStart(2,'0')};return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())}
+function today(){return iso(new Date())}
+function daysAgo(n){var d=new Date();d.setDate(d.getDate()-n);return iso(d)}
+function fmt(n){return Math.round(n).toLocaleString('ru-RU')}
+function money(n){return fmt(n)+' \u20BD'}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+
+function seed(){
+  if(localStorage.getItem(KEY_C)==='1')return;
+  if(P.length||S.length)return;
+  P=[{id:uid(),d:daysAgo(0),fish:'Окунь',kg:32,price:324,sup:'Рыбхоз «Волга»'},
+     {id:uid(),d:daysAgo(1),fish:'Судак',kg:234,price:1321,sup:'ООО «Путина»'},
+     {id:uid(),d:daysAgo(2),fish:'Карп',kg:31,price:213,sup:'ООО «Путина»'},
+     {id:uid(),d:daysAgo(4),fish:'Лещ',kg:120,price:180,sup:'Частный поставщик'},
+     {id:uid(),d:daysAgo(9),fish:'Карп',kg:80,price:205,sup:'Рыбхоз «Волга»'}];
+  S=[{id:uid(),d:daysAgo(0),fish:'Карп',kg:80,price:410,store:'Кафе «Волна»'},
+     {id:uid(),d:daysAgo(1),fish:'Окунь',kg:45,price:390,store:'«Альфа-Маркет»'},
+     {id:uid(),d:daysAgo(3),fish:'Судак',kg:60,price:980,store:'«Продукты 24»'}];
+  save();
+}
+
+/* ---- анимация чисел ---- */
+function animate(el,to){
+  if(el._raf){cancelAnimationFrame(el._raf);el._raf=null}
+  var from=parseFloat(el.dataset.v||'0'); if(isNaN(from))from=0;
+  el.dataset.v=to;
+  if(Math.abs(to-from)<0.005){el.textContent=fmt(to);return}
+  var t0=null,D=700;
+  function step(t){
+    if(t0===null)t0=t;
+    var k=Math.min(1,(t-t0)/D), e=1-Math.pow(1-k,3);
+    var v=from+(to-from)*e;
+    el.textContent=fmt(Math.max(0,v));
+    if(k<1)el._raf=requestAnimationFrame(step);
+    else{el.textContent=fmt(Math.max(0,to));el._raf=null}
+  }
+  el._raf=requestAnimationFrame(step);
+}
+
+/* ---- серии по дням ---- */
+function daily(list,field,days){
+  var arr=[],i,d;
+  for(i=days-1;i>=0;i--){arr.push({d:daysAgo(i),v:0})}
+  var map={};arr.forEach(function(o){map[o.d]=o});
+  list.forEach(function(r){var m=map[r.d];if(m)m.v+=Number(r[field]||0)});
+  return arr.map(function(o){return o.v});
+}
+function agg(list){
+  var kg=0,sum=0;
+  list.forEach(function(r){kg+=Number(r.kg||0);sum+=Number(r.kg||0)*Number(r.price||0)});
+  return{kg:kg,sum:sum};
+}
+function byRange(list,r){
+  if(r==='all')return list.slice();
+  return list.filter(function(x){return x.d>=daysAgo(RANGES[r])});
+}
+
+/* ---- спарклайны ---- */
+function spark(id,vals,areaCls,lineCls){
+  var svg=document.getElementById(id);if(!svg)return;
+  var w=120,h=36,pad=3,max=Math.max.apply(null,vals.concat([1]));
+  var n=vals.length,pts=[],i,x,y;
+  for(i=0;i<n;i++){
+    x=(n===1)?w/2:(i/(n-1))*(w-2*pad)+pad;
+    y=h-pad-(vals[i]/max)*(h-2*pad);
+    pts.push([x,y]);
+  }
+  var line=pts.map(function(p){return p[0].toFixed(1)+','+p[1].toFixed(1)}).join(' ');
+  var area='M'+pad+','+(h-1)+' L'+line.replace(/ /g,' L ')+' L'+(w-pad)+','+(h-1)+' Z';
+  svg.innerHTML='<path class="'+areaCls+'" d="'+area+'"/><polyline class="'+lineCls+'" points="'+line+'"/>';
+}
+
+/* ---- рендер карточек ---- */
+function renderStats(){
+  var cfg=[['b','today'],['b','week'],['b','month'],['b','year'],['s','today'],['s','week'],['s','month'],['s','year']];
+  cfg.forEach(function(c){
+    var t=c[0],r=c[1];
+    var list=byRange(t==='b'?P:S,r),a=agg(list);
+    animate(document.getElementById(t+'-'+r),a.kg);
+    document.getElementById(t+'-'+r+'-m').textContent=money(a.sum);
+    spark('sp-'+t+'-'+r,daily(t==='b'?P:S,'kg',14),t==='b'?'garea-mint':'garea-s',t==='b'?'gline':'gline-s');
+  });
+  var stock=agg(P).kg-agg(S).kg;
+  animate(document.getElementById('stockNum'),stock);
+}
+
+/* ---- большой график ---- */
+var chartState={idx:-1};
+function drawChart(){
+  var svg=document.getElementById('mainChart');
+  var box=document.getElementById('chartBox');
+  var w=Math.max(280,box.clientWidth),h=Math.max(190,Math.min(300,w*0.42));
+  svg.setAttribute('viewBox','0 0 '+w+' '+h);
+  svg.setAttribute('width',w);svg.setAttribute('height',h);
+  var padL=46,padR=14,padT=14,padB=26;
+  var days=14,md=daily(P,'kg',14),sd=daily(S,'kg',14);
+  var max=Math.max.apply(null,md.concat(sd).concat([0]));
+  max=Math.ceil(max/ (Math.pow(10,String(Math.max(1,Math.round(max))).length-1))) ;
+  if(max<=0)max=10;
+  var steps=4,grid='',labels='',i,x,y,v;
+  function X(k){return padL+(k/(days-1))*(w-padL-padR)}
+  function Y(v){return padT+(1-v/max)*(h-padT-padB)}
+  for(i=0;i<=steps;i++){
+    v=max*i/steps;y=Y(v);
+    grid+='<line class="gridline" x1="'+padL+'" y1="'+y.toFixed(1)+'" x2="'+(w-padR)+'" y2="'+y.toFixed(1)+'"/>';
+    labels+='<text class="axis" x="'+(padL-6)+'" y="'+(y+3.5).toFixed(1)+'" text-anchor="end">'+fmt(v)+'</text>';
+  }
+  var stepLab=Math.max(2,Math.ceil(days/(w<520?4:7)));
+  for(i=0;i<days;i+=stepLab){
+    x=X(i);
+    labels+='<text class="axis" x="'+x.toFixed(1)+'" y="'+(h-8)+'" text-anchor="middle">'+daysAgo(days-1-i).slice(8,10)+'.'+daysAgo(days-1-i).slice(5,7)+'</text>';
+  }
+  function path(arr){
+    var pts=arr.map(function(v,k){return[X(k),Y(v)]});
+    var d='M'+pts[0][0].toFixed(1)+','+pts[0][1].toFixed(1);
+    for(var j=1;j<pts.length;j++){d+=' L'+pts[j][0].toFixed(1)+','+pts[j][1].toFixed(1)}
+    var area=d+' L'+pts[pts.length-1][0].toFixed(1)+','+Y(0).toFixed(1)+' L'+pts[0][0].toFixed(1)+','+Y(0).toFixed(1)+' Z';
+    return{line:d,area:area,pts:pts};
+  }
+  var pm=path(md),sm=path(sd);
+  svg.innerHTML=grid+labels+
+    '<path class="garea-mint" d="'+pm.area+'"/><path class="gline" d="'+pm.line+'"/>'+
+    '<path class="garea-s" d="'+sm.area+'"/><path class="gline-s" d="'+sm.line+'"/>'+
+    '<line id="guide" y1="'+padT+'" y2="'+(h-padB)+'" stroke="var(--line)" stroke-width="1" opacity="0"/>'+
+    '<circle id="dotM" r="4" class="cursor-dot" opacity="0"/><circle id="dotS" r="4" class="cursor-dot" opacity="0"/>';
+  chartState.geom={X:X,Y:Y,w:w,h:h,padL:padL,padR:padR};
+}
+function chartHover(e){
+  var g=chartState.geom;if(!g)return;
+  var svg=document.getElementById('mainChart'),rect=svg.getBoundingClientRect();
+  var cx=(e.touches?e.touches[0].clientX:e.clientX)-rect.left;
+  var k=Math.round((cx-g.padL)/((g.w-g.padL-g.padR)/13));
+  k=Math.max(0,Math.min(13,k));
+  var x=g.X(k);
+  var md=daily(P,'kg',14),sd=daily(S,'kg',14);
+  var y1=g.Y(md[k]),y2=g.Y(sd[k]);
+  var guide=document.getElementById('guide'),dM=document.getElementById('dotM'),dS=document.getElementById('dotS'),tip=document.getElementById('chartTip');
+  if(!guide)return;
+  guide.setAttribute('x1',x);guide.setAttribute('x2',x);guide.setAttribute('opacity','1');
+  dM.setAttribute('cx',x);dM.setAttribute('cy',y1);dM.setAttribute('opacity','.9');
+  dS.setAttribute('cx',x);dS.setAttribute('cy',y2);dS.setAttribute('opacity','.9');
+  var day=daysAgo(13-k);
+  var nice=day.slice(8,10)+'.'+day.slice(5,10-2)+'.'+day.slice(0,4);
+  tip.innerHTML='<div class="tip-date">'+nice+'</div>'+
+    '<div class="tip-row"><span>Закуплено</span><b>'+fmt(md[k])+' кг</b></div>'+
+    '<div class="tip-row"><span>Продано</span><b>'+fmt(sd[k])+' кг</b></div>';
+  var box=document.getElementById('chartBox'),r=box.getBoundingClientRect();
+  var tx=(x/g.w)*r.width+12; if(tx>r.width-170)tx-=182;
+  tip.style.left=tx+'px';tip.style.top='8px';tip.style.opacity='1';
+}
+function chartLeave(){
+  ['guide','dotM','dotS'].forEach(function(id){var el=document.getElementById(id);if(el)el.setAttribute('opacity','0')});
+  document.getElementById('chartTip').style.opacity='0';
+}
+
+/* ---- топ магазинов ---- */
+function renderTop(){
+  var list=byRange(S,'month'),m={};
+  list.forEach(function(r){m[r.store]=(m[r.store]||0)+Number(r.kg||0)*Number(r.price||0)});
+  var rows=Object.keys(m).map(function(k){return{k:k,v:m[k]}}).sort(function(a,b){return b.v-a.v});
+  var wrap=document.getElementById('topRows'),empty=document.getElementById('topEmpty');
+  if(!rows.length){wrap.innerHTML='';empty.classList.add('show');return}
+  empty.classList.remove('show');
+  var max=rows[0].v;
+  wrap.innerHTML=rows.map(function(r){
+    return '<div class="top-row"><div class="top-line"><span>'+esc(r.k)+'</span><span class="top-sum">'+money(r.v)+'</span></div>'+
+      '<div class="top-bar"><i style="width:0%"></i></div></div>';
+  }).join('');
+  requestAnimationFrame(function(){requestAnimationFrame(function(){
+    wrap.querySelectorAll('.top-bar i').forEach(function(bar,i){bar.style.width=Math.max(4,rows[i].v/max*100)+'%'});
+  })});
+}
+
+/* ---- таблицы ---- */
+function niceDate(d){return d.slice(8,10)+'.'+d.slice(5,7)+'.'+d.slice(0,4)}
+function renderTable(type){
+  var isP=type==='p',list=byRange(isP?P:S,isP?fP:fS);
+  list=list.slice().sort(function(a,b){return b.d<a.d?-1:b.d>a.d?1:0});
+  var body=document.getElementById(isP?'pBody':'sBody');
+  var empty=document.getElementById(isP?'pEmpty':'sEmpty');
+  document.getElementById(isP?'pCount':'sCount').textContent='записей: '+list.length;
+  if(!list.length){body.innerHTML='';empty.classList.add('show');return}
+  empty.classList.remove('show');
+  body.innerHTML=list.map(function(r){
+    var sum=Number(r.kg||0)*Number(r.price||0);
+    var last=(isP?
+      '<td class="t-empty" data-label="Поставщик">'+esc(r.sup)+'</td>':
+      '<td class="t-empty" data-label="Магазин">'+esc(r.store)+'</td>');
+    return '<tr data-id="'+r.id+'">'+
+      '<td data-label="Дата">'+niceDate(r.d)+'</td>'+
+      '<td data-label="Рыба">'+esc(r.fish)+'</td>'+
+      '<td class="money" data-label="Кг">'+fmt(r.kg)+'</td>'+
+      '<td class="money" data-label="Цена, ₽/кг">'+fmt(r.price)+'</td>'+
+      '<td class="money" data-label="Сумма">'+money(sum)+'</td>'+
+      last+
+      '<td><button class="del" title="Удалить" aria-label="Удалить">×</button></td></tr>';
+  }).join('');
+}
+
+/* ---- формы ---- */
+function bindForm(formId,dateId,fishId,kgId,priceId,lastId,type){
+  var form=document.getElementById(formId);
+  document.getElementById(dateId).value=today();
+  form.addEventListener('submit',function(e){
+    e.preventDefault();
+    var d=document.getElementById(dateId).value||today();
+    var fish=document.getElementById(fishId).value.trim();
+    var kg=parseFloat(document.getElementById(kgId).value.replace(',','.'));
+    var price=parseFloat(document.getElementById(priceId).value.replace(',','.'));
+    var last=document.getElementById(lastId).value.trim();
+    if(!fish||!(kg>0)||!(price>=0)||!last)return;
+    var rec={id:uid(),d:d,fish:fish,kg:kg,price:price};
+    rec[type==='p'?'sup':'store']=last;
+    (type==='p'?P:S).push(rec);save();
+    form.reset();document.getElementById(dateId).value=today();
+    document.getElementById(type+'Toggle').classList.add('open');
+    document.getElementById(type+'Hist').classList.add('open');
+    document.getElementById(type+'Toggle').setAttribute('aria-expanded','true');
+    renderAll();
+    var card=document.querySelector('.tone-'+(type==='p'?'p':'s'));
+    if(card)card.scrollIntoView({behavior:'smooth',block:'nearest'});
+  });
+}
+function bindToggle(tId,hId){
+  var t=document.getElementById(tId),h=document.getElementById(hId);
+  t.addEventListener('click',function(){
+    var open=h.classList.toggle('open');
+    t.classList.toggle('open',open);
+    t.setAttribute('aria-expanded',open?'true':'false');
+  });
+}
+function bindFilters(fId,type){
+  document.getElementById(fId).addEventListener('click',function(e){
+    var b=e.target.closest('.fchip');if(!b)return;
+    var chips=this.querySelectorAll('.fchip');
+    chips.forEach(function(c){c.classList.remove('active')});
+    b.classList.add('active');
+    if(type==='p')fP=b.dataset.r;else fS=b.dataset.r;
+    renderTable(type);
+  });
+}
+
+/* ---- удаление ---- */
+document.getElementById('pBody').addEventListener('click',delHandler);
+document.getElementById('sBody').addEventListener('click',delHandler);
+function delHandler(e){
+  var b=e.target.closest('.del');if(!b)return;
+  var tr=b.closest('tr'),id=tr.dataset.id;
+  var isP=this.id==='pBody';
+  if(isP)P=P.filter(function(r){return r.id!==id});else S=S.filter(function(r){return r.id!==id});
+  save();renderAll();
+}
+
+/* ---- очистка ---- */
+document.getElementById('clearAll').addEventListener('click',function(){
+  if(!confirm('Удалить все записи безвозвратно?'))return;
+  P=[];S=[];fP='all';fS='all';
+  try{localStorage.setItem(KEY_C,'1');localStorage.removeItem(KEY_P);localStorage.removeItem(KEY_S)}catch(e){}
+  resetFilters();
+  renderAll();
+});
+function resetFilters(){
+  document.querySelectorAll('.fchip').forEach(function(c,i){c.classList.toggle('active',i%5===0)});
+}
+
+/* ---- тема ---- */
+function applyTheme(t){
+  document.documentElement.dataset.theme=t;
+  document.querySelector('.ic-sun').style.display=t==='dark'?'':'none';
+  document.querySelector('.ic-moon').style.display=t==='dark'?'none':'';
+  var m=document.querySelector('meta[name="theme-color"]');
+  if(m)m.content=t==='dark'?'#0b1613':'#eef3ef';
+}
+try{
+  var saved=localStorage.getItem(KEY_T)|| (window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');
+  applyTheme(saved);
+}catch(e){applyTheme('dark')}
+document.getElementById('themeBtn').addEventListener('click',function(){
+  var next=document.documentElement.dataset.theme==='dark'?'light':'dark';
+  applyTheme(next);try{localStorage.setItem(KEY_T,next)}catch(e){}
+});
+
+/* ---- экспорт и печать ---- */
+function csvCell(v){v=String(v);return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
+document.getElementById('exportBtn').addEventListener('click',function(){
+  var rows=[];
+  rows.push([csvCell('Рыбный учёт — отчёт от '+today())]);
+  rows.push([]);
+  var ap=agg(P),as=agg(S);
+  rows.push(['Сводка','','']);
+  rows.push(['Закуплено всего, кг',fmt(ap.kg),'']);
+  rows.push(['Закуплено на сумму',money(ap.sum),'']);
+  rows.push(['Продано всего, кг',fmt(as.kg),'']);
+  rows.push(['Продано на сумму',money(as.sum),'']);
+  rows.push(['Остаток на складе, кг',fmt(ap.kg-as.kg),'']);
+  rows.push([]);
+  rows.push(['ЗАКУПКИ']);
+  rows.push(['Дата','Рыба','Кг','Цена ₽/кг','Сумма ₽','Поставщик']);
+  P.slice().sort(function(a,b){return b.d<a.d?-1:b.d>a.d?1:0}).forEach(function(r){
+    rows.push([r.d,r.fish,r.kg,r.price,Math.round(r.kg*r.price),r.sup]);
+  });
+  rows.push([]);
+  rows.push(['ПРОДАЖИ']);
+  rows.push(['Дата','Рыба','Кг','Цена ₽/кг','Сумма ₽','Магазин']);
+  S.slice().sort(function(a,b){return b.d<a.d?-1:b.d>a.d?1:0}).forEach(function(r){
+    rows.push([r.d,r.fish,r.kg,r.price,Math.round(r.kg*r.price),r.store]);
+  });
+  var csv='\ufeff'+rows.map(function(r){return r.map(csvCell).join(';')}).join('\r\n');
+  var blob=new Blob([csv],{type:'text/csv;charset=utf-8'});
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='otchet-'+today()+'.csv';
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
+});
+document.getElementById('printBtn').addEventListener('click',function(){window.print()});
+
+/* ---- отсвет курсора ---- */
+if(window.matchMedia&&matchMedia('(pointer:fine)').matches){
+  document.addEventListener('pointermove',function(e){
+    var c=e.target.closest?e.target.closest('.card'):null;if(!c)return;
+    var r=c.getBoundingClientRect();
+    c.style.setProperty('--mx',(e.clientX-r.left)+'px');
+    c.style.setProperty('--my',(e.clientY-r.top)+'px');
+  },{passive:true});
+}
+
+/* ---- появление ---- */
+if('IntersectionObserver' in window){
+  var io=new IntersectionObserver(function(es){
+    es.forEach(function(en){if(en.isIntersecting){en.target.classList.add('in');io.unobserve(en.target)}});
+  },{threshold:.08});
+  document.querySelectorAll('.reveal').forEach(function(el){io.observe(el)});
+}else{
+  document.querySelectorAll('.reveal').forEach(function(el){el.classList.add('in')});
+}
+
+function renderAll(){
+  renderStats();renderTop();renderTable('p');renderTable('s');drawChart();
+}
+window.addEventListener('resize',function(){clearTimeout(window.__rz);window.__rz=setTimeout(drawChart,150)});
+
+/* ---- init ---- */
+P=load(KEY_P);S=load(KEY_S);seed();
+bindForm('pForm','p-date','p-fish','p-kg','p-price','p-sup','p');
+bindForm('sForm','s-date','s-fish','s-kg','s-price','s-store','s');
+bindToggle('pToggle','pHist');bindToggle('sToggle','sHist');
+bindFilters('pFilters','p');bindFilters('sFilters','s');
+document.getElementById('chartBox').addEventListener('pointermove',chartHover);
+document.getElementById('chartBox').addEventListener('pointerdown',chartHover);
+document.getElementById('chartBox').addEventListener('pointerleave',chartLeave);
+renderAll();
+})();
+</script>
+</body>
+</html>
